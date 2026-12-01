@@ -1,0 +1,4 @@
+/agy-wrapper
+/dist/
+.env
+*.log
