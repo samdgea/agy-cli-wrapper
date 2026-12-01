@@ -1,18 +1,20 @@
 [Unit]
 Description=agy-cli-wrapper — OpenAI-compatible endpoint over Antigravity CLI (agy acp)
-After=network.target
+After=network-online.target
+Wants=network-online.target
 
 [Service]
 Type=simple
-# Adjust: the user must be the one signed in to Antigravity (`agy acp --login`).
+# The user must be the one signed in to Antigravity (`agy acp --login`
+# stores credentials in that user's home directory).
 User=CHANGE_ME
-WorkingDirectory=/home/CHANGE_ME/agy-cli-wrapper
-ExecStart=/home/CHANGE_ME/agy-cli-wrapper/agy-wrapper
+ExecStart=/usr/local/bin/agy-wrapper
 Environment=AGY_WRAPPER_HOST=127.0.0.1
 Environment=AGY_WRAPPER_PORT=8080
 # Set a key before binding anything beyond localhost:
 # Environment=AGY_WRAPPER_API_KEY=change-me
-Restart=on-failure
+# Environment=AGY_DEFAULT_MODEL=gemini-3.8-flash-high
+Restart=always
 RestartSec=3
 
 [Install]
