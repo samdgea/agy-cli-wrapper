@@ -396,24 +396,41 @@ func (c *Client) Prompt(ctx context.Context, sessionID string, blocks []ContentB
 	}()
 
 	stats := &PromptStats{}
+	process := func(u sessionUpdate) {
+		switch u.Update.SessionUpdate {
+		case "agent_message_chunk":
+			if u.Update.Content != nil && u.Update.Content.Type == "text" && u.Update.Content.Text != "" {
+				stats.TextEmitted = true
+				if onChunk != nil {
+					onChunk(u.Update.Content.Text)
+				}
+			}
+		case "tool_call", "tool_call_update":
+			stats.BuiltinToolSeen = true
+		}
+	}
 	for {
 		select {
 		case <-ctx.Done():
 			c.Cancel(sessionID)
 			return stats, ctx.Err()
 		case u := <-upd:
-			switch u.Update.SessionUpdate {
-			case "agent_message_chunk":
-				if u.Update.Content != nil && u.Update.Content.Type == "text" && u.Update.Content.Text != "" {
-					stats.TextEmitted = true
-					if onChunk != nil {
-						onChunk(u.Update.Content.Text)
-					}
-				}
-			case "tool_call", "tool_call_update":
-				stats.BuiltinToolSeen = true
-			}
+			process(u)
 		case o := <-resCh:
+			// The agent sends every session/update for this turn before
+			// the prompt response on the wire, and the reader dispatches
+			// them in order — so by now all chunks are queued in upd.
+			// Drain them before returning: without this, a fast response
+			// can win the select race and silently drop trailing chunks.
+		drain:
+			for {
+				select {
+				case u := <-upd:
+					process(u)
+				default:
+					break drain
+				}
+			}
 			if o.err != nil {
 				return stats, o.err
 			}
