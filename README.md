@@ -33,13 +33,19 @@ Why ACP and not token replay: the wrapper never reads, stores, or replays OAuth 
 
 - Go 1.23+ to build from source.
 
-## Quick start
+## Install
+
+Download a prebuilt binary from the [Releases](https://github.com/samdgea/agy-cli-wrapper/releases) page — Linux (including Ubuntu) and macOS, amd64 + arm64, with `checksums.txt`. On macOS, if Gatekeeper blocks the downloaded binary, clear the quarantine flag once: `xattr -d com.apple.quarantine ./agy-wrapper`. Or build from source:
 
 ```bash
 git clone https://github.com/samdgea/agy-cli-wrapper
 cd agy-cli-wrapper
 go build -o agy-wrapper ./cmd/agy-wrapper
+```
 
+## Quick start
+
+```bash
 ./agy-wrapper            # listens on http://127.0.0.1:8080
 ```
 

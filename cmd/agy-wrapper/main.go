@@ -29,7 +29,8 @@ import (
 	"github.com/samdgea/agy-cli-wrapper/internal/server"
 )
 
-const version = "0.1.0"
+// version is stamped at release time via -ldflags "-X main.version=<semver>".
+var version = "dev"
 
 type config struct {
 	host         string
